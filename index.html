@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CHN White Book: FHSIS – Field Health Service Information System (Complete Module)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #0e7c7c; border-radius: 8px; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .nav-btn.active { background-color: #ccfbf1; color: #115e59; border-right: 4px solid #0f766e; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { fhsis: { light: '#ccfbf1', DEFAULT: '#0f766e', dark: '#115e59' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-fhsis-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40"><i class="fa-solid fa-bars text-2xl"></i></button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none"><i class="fa-solid fa-chart-line mr-2"></i> FHSIS</h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-all duration-300 shrink-0 border-r border-slate-200 overflow-y-auto">
+        <div class="p-6 bg-gradient-to-br from-fhsis-dark to-fhsis text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-chart-line text-fhsis-light mr-2"></i> FHSIS</h1>
+            <p class="text-sm text-slate-300 mt-1">Field Health Service Information System · CHN White Book</p>
+        </div>
+        <div class="flex-1 py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Start</button></li>
+                <li><button onclick="showSection('intro')" id="btn-intro" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-info-circle w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 1. FHSIS Overview & Objectives</button></li>
+                <li><button onclick="showSection('components')" id="btn-components" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-puzzle-piece w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 2. Core Components (TCL, TR, Forms)</button></li>
+                <li><button onclick="showSection('reports')" id="btn-reports" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-file-alt w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 3. Reporting Forms & Schedules</button></li>
+                <li><button onclick="showSection('flow')" id="btn-flow" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-diagram-project w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 4. Data Flow & Geographic Coding</button></li>
+                <li><button onclick="showSection('phnrole')" id="btn-phnrole" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 5. PHN Role in FHSIS</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 6. Mnemonic Appendix</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-fhsis mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-fhsis"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-fhsis-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5"><i class="fa-solid fa-chart-line text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-fhsis-light mb-6"><i class="fa-solid fa-database text-5xl"></i></div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase">CHN White Book · Information System</h3>
+                        <h1 class="text-4xl md:text-6xl font-black leading-tight drop-shadow-md">Field Health Service<br>Information System (FHSIS)</h1>
+                        <p class="text-lg max-w-2xl mx-auto mt-6 text-slate-200">Standardized facility‑level data collection for monitoring, evaluation, and program improvement. Essential for PHN practice.</p>
+                        <button onclick="unlockFirstSection()" class="mt-10 bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-12 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto">Begin Module <i class="fa-solid fa-arrow-right ml-3"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: Overview & Objectives -->
+            <section id="intro" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-fhsis pb-3"><i class="fa-solid fa-info-circle text-fhsis mr-4"></i> FHSIS Overview & Objectives</h2>
+                    <div class="bg-fhsis-light/20 border-l-4 border-fhsis p-4 rounded-r mb-6">
+                        <strong>FHSIS</strong> – Field Health Service Information System. A standardized, facility‑level information system designed to provide summary data on health service delivery and selected program accomplishments at barangay, municipality/city, provincial, regional, and national levels (CHN White Book, p. 90-96).
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><h3 class="font-bold text-lg">Objectives of FHSIS</h3><ul class="list-disc pl-5"><li>Provide summary data on health services and program indicators</li><li>Combine with other data for program monitoring & evaluation</li><li>Provide standardized facility‑level database for in‑depth studies</li><li>Ensure data are useful, accurate, timely, and easy to use</li><li><span class="reveal-text">Minimize recording and reporting burden</span> at service delivery level – allow more time for patient care and promotive activities</li></ul></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><h3 class="font-bold">Key Principles</h3><ul class="list-disc pl-5"><li>Data are collected once, used many times</li><li>Minimum essential data set</li><li>Reports flow directly to Provincial Health Office (PHO) for processing</li><li>Computerized feedback reports</li><li>Geographic coding for all reporting units</li></ul></div>
+                    </div>
+                    <button onclick="openQuiz('intro')" class="mt-8 w-full bg-fhsis text-white font-black py-4 rounded-xl shadow-md hover:bg-fhsis-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 2: Core Components -->
+            <section id="components" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-fhsis pb-3"><i class="fa-solid fa-puzzle-piece text-fhsis mr-4"></i> Core Components of FHSIS</h2>
+                    <div class="grid md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-fhsis-light p-4 rounded-xl"><i class="fa-solid fa-file-medical text-3xl text-fhsis-dark mb-2 block"></i><strong>Family Treatment Record (TR)</strong><br>Individual patient record – chief complaint, diagnosis, treatment, date. Foundation of FHSIS.</div>
+                        <div class="bg-fhsis-light p-4 rounded-xl"><i class="fa-solid fa-list-check text-3xl text-fhsis-dark mb-2 block"></i><strong>Target Client List (TCL)</strong><br>For EPI, prenatal, postpartum, FP, TB, leprosy, nutrition, under‑five risk. Facilitates monitoring without going back to family records.</div>
+                        <div class="bg-fhsis-light p-4 rounded-xl"><i class="fa-solid fa-chart-simple text-3xl text-fhsis-dark mb-2 block"></i><strong>Reporting Forms / Tally Sheets</strong><br>Monthly (M‑1 to M‑7), Quarterly (Q‑1 to Q‑6), Annual (A‑1 to A‑4), and event‑based (E‑1 to E‑3).</div>
+                    </div>
+                    <div class="mt-5 p-3 bg-amber-50 rounded-lg"><strong>Important:</strong> Target Client Lists are <em>not transmitted</em> from the clinic. Only data abstracted from TCL are reported using FHSIS forms. This reduces paperwork and prevents loss of confidential information.</div>
+                    <button onclick="openQuiz('components')" class="mt-8 w-full bg-fhsis text-white font-black py-4 rounded-xl shadow-md hover:bg-fhsis-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 3: Reporting Forms & Schedules -->
+            <section id="reports" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-fhsis pb-3"><i class="fa-solid fa-file-alt text-fhsis mr-4"></i> FHSIS Reporting Forms & Schedules</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-sm border">
+                            <thead class="bg-fhsis-dark text-white"><tr><th class="p-2">Form No.</th><th class="p-2">Title</th><th class="p-2">Frequency</th><th class="p-2">Responsibility</th></tr></thead>
+                            <tbody class="divide-y">
+                                <tr><td class="p-2 font-bold">FHSIS/E‑1</td><td>Notification of Death</td><td>Upon occurrence</td><td>BHS/BHC/RHU</td></tr>
+                                <tr class="bg-slate-50"><td>FHSIS/E‑2</td><td>Maternal Death Report</td><td>Upon occurrence</td><td>BHS/BHC/RHU</td></tr>
+                                <tr><td>FHSIS/E‑3</td><td>Perinatal Death Report</td><td>Upon occurrence</td><td>BHS/BHC/RHU</td></tr>
+                                <tr class="bg-slate-50"><td>Weekly</td><td>Weekly Report of Notifiable Diseases</td><td>Weekly</td><td>BHS/BHC/RHU/MHC</td></tr>
+                                <tr><td><strong>FHSIS/M‑1</strong></td><td>Monthly Field Health Service Activity Report</td><td>Monthly</td><td>BHS/BHC/RHU/MHC</td></tr>
+                                <tr class="bg-slate-50"><td>FHSIS/M‑2</td><td>Monthly Natality Report</td><td>Monthly</td><td>BHS/BHC/RHU/MHC</td></tr>
+                                <tr><td>FHSIS/M‑3</td><td>Monthly Mortality Report</td><td>Monthly</td><td>RHU/MHC</td></tr>
+                                <tr class="bg-slate-50"><td>FHSIS/Q‑1</td><td>Quarterly Field Health Service Activity Report</td><td>Quarterly</td><td>BHS/BHC/RHU/MHC</td></tr>
+                                <tr><td>FHSIS/A‑1</td><td>Annual Catchment Area Tally Sheet</td><td>Annually</td><td>OPT/BHS/BHC/RHU</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-4 text-sm italic">Note: Reports are transmitted directly to the Provincial Health Office (PHO) without intermediate consolidation, except for specific data flows.</div>
+                    <button onclick="openQuiz('reports')" class="mt-8 w-full bg-fhsis text-white font-black py-4 rounded-xl shadow-md hover:bg-fhsis-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 4: Data Flow & Geographic Coding -->
+            <section id="flow" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-fhsis pb-3"><i class="fa-solid fa-diagram-project text-fhsis mr-4"></i> Data Flow & Geographic Coding</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><h3 class="font-bold">Reporting Flow (Revised FHSIS)</h3><ul class="list-disc pl-5"><li>BHS/RHU/MHC → <strong>Direct to PHO</strong> (no intermediate consolidation)</li><li>PHO enters data into microcomputer → generates feedback reports</li><li>Reports disseminated back to RHU/MHC and up to DOH regional office</li><li>Hospital outpatient departments also submit FHSIS reports</li></ul></div>
+                        <div><h3 class="font-bold">Geographic Coding</h3><ul class="list-disc pl-5"><li>Each reporting unit (BHS, RHU, hospital) assigned a unique code</li><li>Codes are indicated on all FHSIS report forms</li><li>Reporting units defined as any DOH health care facility delivering public health services to a defined catchment area</li><li>A BHS is a reporting unit if a midwife/nurse renders regular services, even without a permanent building.</li></ul></div>
+                    </div>
+                    <div class="bg-slate-100 p-3 rounded-lg mt-3"><i class="fa-regular fa-map"></i> <strong>Important:</strong> The RHU report is NOT a consolidation of BHS reports – it reports services rendered by RHU‑based personnel separately.</div>
+                    <button onclick="openQuiz('flow')" class="mt-8 w-full bg-fhsis text-white font-black py-4 rounded-xl shadow-md hover:bg-fhsis-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 5: PHN Role in FHSIS -->
+            <section id="phnrole" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-fhsis pb-3"><i class="fa-solid fa-user-nurse text-fhsis mr-4"></i> PHN Role in FHSIS</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Data collection:</strong> Completes Family Treatment Record, Target Client Lists, and tally sheets during clinic visits and home visits.</li>
+                        <li><strong>Recording:</strong> Ensures accurate, complete, and timely entries. Uses unique family serial numbers.</li>
+                        <li><strong>Reporting:</strong> Prepares and submits monthly/quarterly/annual reports (M‑1, M‑2, Q‑1, etc.) to PHO.</li>
+                        <li><strong>Supervision:</strong> Trains and supervises midwives and BHWs on proper use of FHSIS tools.</li>
+                        <li><strong>Monitoring & Evaluation:</strong> Analyzes data to assess program performance, identifies gaps, recommends interventions.</li>
+                        <li><strong>Data quality:</strong> Conducts spot checks, validates reports, ensures completeness and timeliness.</li>
+                        <li><strong>Feedback utilization:</strong> Uses feedback reports from PHO to improve local health service delivery.</li>
+                    </ul>
+                    <div class="bg-fhsis-light p-3 rounded-lg mt-4 text-sm"><i class="fa-regular fa-clock"></i> The goal of FHSIS is to <strong>reduce recording burden</strong> – a PHN should never need to go back to individual treatment records to complete monthly reports if TCL and tally sheets are properly maintained.</div>
+                    <button onclick="openQuiz('phnrole')" class="mt-8 w-full bg-fhsis text-white font-black py-4 rounded-xl shadow-md hover:bg-fhsis-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 6: Mnemonics -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-fhsis pb-3"><i class="fa-solid fa-brain text-fhsis mr-4"></i> Mnemonic Appendix</h2>
+                    <div class="overflow-x-auto rounded-xl border">
+                        <table class="w-full text-left text-sm md:text-base"><thead class="bg-fhsis-dark text-white"><tr><th class="p-3">Topic</th><th class="p-3">Mnemonic</th><th class="p-3">Meaning</th></tr></thead>
+                        <tbody><tr><td class="p-3 font-semibold">FHSIS core components</td><td class="font-black">T T R</td><td class="reveal-text">Treatment record, Target client lists, Reporting forms</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">FHSIS objectives (5)</td><td class="font-black">S M D M R</td><td class="reveal-text">Summary data, Monitoring, Database, Minimal burden, Reduce reporting load</td></tr>
+                        <tr><td class="p-3 font-semibold">Monthly report forms</td><td class="font-black">M‑1 to M‑7</td><td class="reveal-text">M‑1 Field activity, M‑2 Natality, M‑3 Mortality, M‑4 Lab, M‑5 Dental, M‑6 FP surgery, M‑7 Social Hygiene</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">Target Client Lists (examples)</td><td class="font-black">E P T L F</td><td class="reveal-text">EPI, Prenatal, TB, Leprosy, FP</td></tr>
+                        <tr><td class="p-3 font-semibold">Data flow principle</td><td class="font-black">B → P → R</td><td class="reveal-text">BHS/RHU direct to PHO → then to Regional Office</td></tr>
+                        </tbody>
+                    </table>
+                    <button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl shadow-md hover:bg-amber-400 text-lg"><i class="fa-solid fa-graduation-cap mr-3"></i> Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- Final Quiz Section -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8">Comprehensive test on FHSIS – objectives, components, forms, data flow, and PHN role. 75% required to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-fhsis-dark text-white font-black py-4 rounded-xl shadow-md hover:bg-fhsis text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score ≥75% to unlock next section.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-fhsis text-white font-bold py-4 rounded-xl shadow-lg text-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100 border"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // ========== 10-QUESTION QUIZZES (based on CHN White Book FHSIS chapter pages 90-96) ==========
+        const quizzes = {
+            intro: { title: 'Quiz 1: FHSIS Overview & Objectives (10 items)', next: 'components', questions: [
+                { q: "What does FHSIS stand for?", options: ["Field Health Service Information System", "Family Health Survey Index System", "Federal Health Statistics", "Finance Health System"], ans: 0 },
+                { q: "Which of the following is an objective of FHSIS?", options: ["Minimize recording and reporting burden", "Increase paperwork", "Replace all patient records", "Eliminate community data"], ans: 0 },
+                { q: "FHSIS aims to provide summary data at which levels?", options: ["Barangay to national", "Only national", "Only hospital", "Only private sector"], ans: 0 },
+                { q: "What is the primary benefit of reducing recording burden?", options: ["More time for patient care and promotive activities", "Less accurate data", "Faster discharge", "Higher costs"], ans: 0 },
+                { q: "FHSIS data can be combined with other data for:", options: ["Program monitoring and evaluation", "Surgical scheduling", "Pharmacy inventory only", "Legal cases"], ans: 0 },
+                { q: "Which of the following is NOT an FHSIS objective?", options: ["To provide a standardized facility‑level database", "To eliminate all paper records", "To ensure data are useful and accurate", "To disseminate data in timely fashion"], ans: 1 },
+                { q: "FHSIS reports are designed to be:", options: ["Easy to use and timely", "Complex and lengthy", "Confidential only for doctors", "Deleted after use"], ans: 0 },
+                { q: "The phrase 'data once, used many times' refers to:", options: ["FHSIS efficiency principle", "Duplicate recording", "Multiple data entry", "Waste of resources"], ans: 0 },
+                { q: "FHSIS was revised to allow more time for:", options: ["Patient care and promotive activities", "Administrative meetings", "Building construction", "Paperwork"], ans: 0 },
+                { q: "Which level of health facility is the primary data source for FHSIS?", options: ["BHS/RHU/MHC", "Tertiary hospital only", "National office", "Pharmacy"], ans: 0 }
+            ] },
+            components: { title: 'Quiz 2: Core Components (TCL, TR, Forms)', next: 'reports', questions: [
+                { q: "The foundation of FHSIS is the:", options: ["Family Treatment Record", "Target Client List", "Quarterly Report", "Death Certificate"], ans: 0 },
+                { q: "Target Client Lists (TCL) are maintained for which programs EXCEPT:", options: ["Diarrhea (no TCL)", "EPI", "Prenatal care", "TB DOTS"], ans: 0 },
+                { q: "What is the purpose of Target Client Lists?", options: ["Monitor service delivery without going back to individual records", "Replace all patient records", "Submit to national office", "Confidential police report"], ans: 0 },
+                { q: "Which of the following is a Target Client List under FHSIS?", options: ["EPI Target Client List", "Inventory list", "Salary list", "Equipment list"], ans: 0 },
+                { q: "TCLs are transmitted from the clinic to higher levels?", options: ["No, only data abstracted from TCL are reported", "Yes, every month", "Only for TB", "Only for leprosy"], ans: 0 },
+                { q: "The Family Treatment Record contains:", options: ["Chief complaint, diagnosis, treatment, date", "Only financial data", "Only immunization", "Legal documents"], ans: 0 },
+                { q: "Which component serves as a tally sheet and reporting form?", options: ["FHSIS Reporting Forms (M‑1, Q‑1, etc.)", "Family folder", "PhilHealth form", "Prescription pad"], ans: 0 },
+                { q: "Under‑five TCL includes children:", options: ["0‑59 months with risk factors", "5‑10 years", "Adults", "Elderly"], ans: 0 },
+                { q: "The TB Symptomatic List is an example of:", options: ["Target Client List", "Treatment record", "Death report", "Budget form"], ans: 0 },
+                { q: "Which statement about TCL is TRUE?", options: ["They remain at clinic and are used for monitoring", "They are sent to Manila every week", "They replace all medical records", "They are optional"], ans: 0 }
+            ] },
+            reports: { title: 'Quiz 3: Reporting Forms & Schedules', next: 'flow', questions: [
+                { q: "Which form is used for monthly field health service activity?", options: ["FHSIS M‑1", "FHSIS A‑1", "FHSIS Q‑3", "FHSIS E‑1"], ans: 0 },
+                { q: "Maternal Death Report is submitted:", options: ["Upon occurrence (FHSIS E‑2)", "Monthly", "Quarterly", "Annually"], ans: 0 },
+                { q: "Weekly Report of Notifiable Diseases is submitted by:", options: ["BHS/BHC/RHU/MHC", "Provincial office only", "National government", "Private clinics only"], ans: 0 },
+                { q: "Which report is used for annual catchment area tally?", options: ["FHSIS A‑1", "FHSIS M‑1", "FHSIS Q‑1", "FHSIS E‑3"], ans: 0 },
+                { q: "Quarterly Environmental Health Activities are reported using:", options: ["FHSIS Q‑3", "FHSIS M‑2", "FHSIS A‑2", "FHSIS E‑1"], ans: 0 },
+                { q: "The form FHSIS M‑2 is for:", options: ["Monthly Natality Report (births)", "Monthly Mortality", "Monthly Lab", "Monthly Dental"], ans: 0 },
+                { q: "Which report is event‑based for perinatal deaths?", options: ["FHSIS E‑3", "M‑1", "Q‑1", "A‑4"], ans: 0 },
+                { q: "Quarterly Field Health Service Activity Report is designated:", options: ["FHSIS Q‑1", "M‑1", "A‑1", "E‑2"], ans: 0 },
+                { q: "Who is responsible for submitting FHSIS M‑1?", options: ["BHS/BHC/RHU/MHC", "Only provincial physician", "Only national DOH", "PhilHealth"], ans: 0 },
+                { q: "Annual Nutrition Report form number is:", options: ["FHSIS A‑4", "A‑1", "A‑2", "A‑3"], ans: 0 }
+            ] },
+            flow: { title: 'Quiz 4: Data Flow & Geographic Coding', next: 'phnrole', questions: [
+                { q: "Under revised FHSIS, reports are submitted directly to:", options: ["Provincial Health Office (PHO)", "Regional Office", "DOH Central Office", "Barangay Captain"], ans: 0 },
+                { q: "What is geographic coding used for?", options: ["Unique identification of each reporting unit", "Budget allocation", "Staff assignment", "Patient diagnosis"], ans: 0 },
+                { q: "Which of the following is considered a reporting unit?", options: ["BHS with regular midwife services", "Private pharmacy", "Sari‑sari store", "Church"], ans: 0 },
+                { q: "The RHU report is a consolidation of BHS reports?", options: ["No, RHU reports its own services separately", "Yes, always", "Only for TB", "Only for FP"], ans: 0 },
+                { q: "Where are FHSIS data entered and processed?", options: ["PHO using microcomputer", "National census office", "Hospital laboratory", "School"], ans: 0 },
+                { q: "Feedback reports from PHO are disseminated to:", options: ["RHU/MHC and upward to Regional Office", "Only national DOH", "Only private sector", "No feedback"], ans: 0 },
+                { q: "A Barangay Health Station (BHS) can be a reporting unit even without a permanent building if:", options: ["A midwife renders regular services in a defined catchment area", "It has an x‑ray machine", "It is near a hospital", "It has a doctor"], ans: 0 },
+                { q: "Geographic codes are indicated on:", options: ["All FHSIS report forms", "Only death certificates", "Only birth certificates", "None"], ans: 0 },
+                { q: "Hospital outpatient departments providing public health services (e.g., immunization) are expected to:", options: ["Submit FHSIS reports", "Ignore FHSIS", "Only submit PhilHealth claims", "No reporting needed"], ans: 0 },
+                { q: "The main advantage of direct‑to‑PHO reporting is:", options: ["Faster processing and feedback", "More paperwork", "Increased errors", "Loss of data"], ans: 0 }
+            ] },
+            phnrole: { title: 'Quiz 5: PHN Role in FHSIS', next: 'mnemonics', questions: [
+                { q: "The PHN's primary responsibility in FHSIS includes:", options: ["Completing Treatment Records, TCL, and submitting reports", "Performing surgery", "Building roads", "Teaching math"], ans: 0 },
+                { q: "Which of the following is a PHN supervisory function for FHSIS?", options: ["Training midwives on proper use of TCL and forms", "Only checking emails", "Only clinical care", "Budget only"], ans: 0 },
+                { q: "The PHN should ensure that reports are submitted:", options: ["Timely (monthly/quarterly as scheduled)", "Whenever convenient", "Only once a year", "Never"], ans: 0 },
+                { q: "What does the PHN do with feedback reports from PHO?", options: ["Uses them to improve local health service delivery", "Files them without reading", "Destroys them", "Sends to Manila"], ans: 0 },
+                { q: "To validate data quality, the PHN should:", options: ["Conduct spot checks and compare with source documents", "Blindly submit", "Ignore errors", "Delete records"], ans: 0 },
+                { q: "The PHN uses FHSIS data for:", options: ["Program monitoring and evaluation, identifying gaps", "Personal entertainment", "Political campaigning", "Selling medicines"], ans: 0 },
+                { q: "Which document should a PHN NEVER go back to for completing monthly reports if TCL are properly maintained?", options: ["Individual Treatment Records", "TCL itself is sufficient", "Family folders", "Birth certificates"], ans: 0 },
+                { q: "The PHN ensures that each patient encounter is recorded in the:", options: ["Treatment Record", "Pharmacist log", "Driver log", "Cemetery record"], ans: 0 },
+                { q: "When a midwife is unsure about filling FHSIS forms, the PHN should:", options: ["Provide on‑the‑job training and supervision", "Ignore the error", "Fire the midwife", "Do nothing"], ans: 0 },
+                { q: "Which of the following is NOT a PHN FHSIS role?", options: ["Performing appendectomy", "Data collection", "Report preparation", "Supervision of midwives"], ans: 0 }
+            ] }
+        };
+
+        // Build final 50-item exam (10 from each of 5 sections)
+        let finalQuestions = [];
+        for(let sec of ['intro','components','reports','flow','phnrole']) {
+            finalQuestions = finalQuestions.concat(quizzes[sec].questions.slice(0,10));
+        }
+        while(finalQuestions.length < 50) finalQuestions.push({ q: "Which FHSIS form is used for monthly natality (birth) report?", options: ["FHSIS M‑2", "M‑1", "Q‑1", "A‑1"], ans: 0 });
+        quizzes['final_quiz'] = { title: 'Final 50‑Item Exam: FHSIS Mastery', next: null, questions: finalQuestions };
+
+        let currentQuiz = null;
+        function unlockFirstSection() { if(!unlockedSections.includes('intro')) { unlockedSections.push('intro'); updateSidebarUI(); } showSection('intro'); }
+        function showSection(id) {
+            if(!unlockedSections.includes(id) && id !== 'home') { alert("You must pass the previous section quiz (≥75%) to unlock this content."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('btn-'+id);
+            if(activeBtn) activeBtn.classList.add('active');
+            if(window.innerWidth < 768) document.getElementById('sidebar')?.classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            const all = ['home','intro','components','reports','flow','phnrole','mnemonics','final_quiz_sec'];
+            all.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lockIcon = btn.querySelector('.fa-lock'), mainIcon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') {
+                    btn.classList.remove('locked-section');
+                    if(lockIcon) lockIcon.classList.add('hidden');
+                    if(mainIcon) mainIcon.classList.remove('hidden');
+                } else {
+                    btn.classList.add('locked-section');
+                    if(lockIcon) lockIcon.classList.remove('hidden');
+                    if(mainIcon) mainIcon.classList.add('hidden');
+                }
+            });
+        }
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId;
+            const qd = quizzes[sectionId];
+            if(!qd) return;
+            document.getElementById('quiz-title').innerText = qd.title;
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            qd.questions.forEach((q, idx) => {
+                let html = `<div class="bg-slate-50 p-4 rounded-xl border mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`;
+                q.options.forEach((opt, oi) => {
+                    html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-fhsis"><span>${opt}</span></label>`;
+                });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`;
+                container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const isCorrect = selected && parseInt(selected.value) === qd.questions[i].ans;
+                if(isCorrect) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv) {
+                    fbDiv.classList.remove('hidden');
+                    const correctAns = qd.questions[i].options[qd.questions[i].ans];
+                    if(isCorrect) { fbDiv.innerHTML = `<span class="text-green-700"><i class="fa-regular fa-circle-check"></i> Correct!</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); fbDiv.parentElement?.classList.remove('quiz-feedback-wrong'); }
+                    else { const selectedText = selected ? qd.questions[i].options[parseInt(selected.value)] : "No answer"; fbDiv.innerHTML = `<span class="text-red-700"><i class="fa-regular fa-circle-xmark"></i> Incorrect. Correct: ${correctAns}. Your answer: ${selectedText}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); fbDiv.parentElement?.classList.remove('quiz-feedback-correct'); }
+                }
+            }
+            const percent = (score/qd.questions.length)*100;
+            const resultDiv = document.getElementById('quiz-result-container');
+            const btn = document.getElementById('quiz-submit-btn');
+            btn.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent >= 75) {
+                if(currentQuiz === 'final_quiz') {
+                    resultDiv.innerHTML = `<div class="text-amber-500 text-6xl text-center">🏆</div><h3 class="text-2xl font-black text-center">Mastery Achieved!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><p class="text-center text-green-700">You are now proficient in FHSIS for public health nursing.</p><button onclick="closeQuiz()" class="mt-4 w-full bg-fhsis text-white py-2 rounded-lg">Close</button>`;
+                    return;
+                }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); if(qd.next === 'mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl text-center">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl text-center">✗</div><h3 class="text-2xl font-black text-center">Failed</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%). Need 75%.</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            const active = !document.body.classList.contains('recall-mode');
+            const toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-fhsis'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-fhsis'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
